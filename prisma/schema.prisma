@@ -1,0 +1,33 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id      String    @id
+  counter Counter?
+  history History[]
+}
+
+model Counter {
+  id     Int    @id @default(autoincrement())
+  userId String @unique @map("user_id")
+  total  Int    @default(0)
+  user   User   @relation(fields: [userId], references: [id])
+
+  @@map("counters")
+}
+
+model History {
+  id        Int      @id @default(autoincrement())
+  userId    String   @map("user_id")
+  value     Int
+  createdAt DateTime @default(now()) @map("created_at")
+  user      User     @relation(fields: [userId], references: [id])
+
+  @@map("history")
+}
